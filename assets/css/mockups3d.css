@@ -1,0 +1,1098 @@
+/* ==========================================================================
+   Типография «Возрождение» — Интерактивные 3D-макеты полиграфии (CSS 3D)
+   Без внешних зависимостей: работает офлайн, на file:// и в РФ без VPN.
+   ========================================================================== */
+
+.studio-3d {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: var(--space-8);
+  align-items: stretch;
+}
+
+.studio-3d__stage-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 500px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rule);
+  background:
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.92) 0%, rgba(244, 236, 219, 0.65) 52%, rgba(232, 222, 203, 0.9) 100%);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.studio-3d__stage-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(30, 31, 34, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 31, 34, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.7) 0%, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.7) 0%, transparent 74%);
+  pointer-events: none;
+}
+
+.studio-3d__topbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  flex-wrap: wrap;
+}
+
+.studio-3d__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.studio-3d__badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(200, 159, 70, 0.22);
+}
+
+.studio-3d__toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-3d__tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color var(--dur-hover), background-color var(--dur-hover), color var(--dur-hover);
+}
+
+.studio-3d__tool-btn:hover {
+  border-color: var(--bg-charcoal);
+  color: var(--ink-burgundy);
+}
+
+.studio-3d__tool-btn.is-active {
+  background: var(--bg-charcoal);
+  border-color: var(--bg-charcoal);
+  color: var(--ink-on-dark);
+}
+
+.studio-3d__viewport {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1150px;
+  perspective-origin: 50% 48%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.studio-3d__viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.studio-3d__floor-shadow {
+  position: absolute;
+  bottom: 34px;
+  left: 50%;
+  width: 240px;
+  height: 46px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(24, 25, 28, 0.24) 0%, rgba(24, 25, 28, 0.08) 48%, transparent 74%);
+  filter: blur(8px);
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.studio-3d__hint {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid rgba(223, 217, 206, 0.75);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  flex-wrap: wrap;
+}
+
+.studio-3d__hint strong {
+  color: var(--ink-burgundy);
+  font-weight: 600;
+}
+
+/* Панель управления 3D-макетом */
+.studio-3d__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rule);
+  background: var(--bg-white);
+  box-shadow: var(--shadow-soft);
+}
+
+.studio-3d__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio-3d__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.studio-3d__models {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.studio-3d__model-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--rule);
+  background: var(--bg-paper);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-hover), background-color var(--dur-hover), transform var(--dur-tap);
+}
+
+.studio-3d__model-btn:hover {
+  border-color: var(--bg-charcoal);
+}
+
+.studio-3d__model-btn.is-active {
+  background: var(--bg-charcoal);
+  border-color: var(--bg-charcoal);
+}
+
+.studio-3d__model-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-burgundy);
+}
+
+.studio-3d__model-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.studio-3d__model-btn.is-active .studio-3d__model-title {
+  color: var(--ink-on-dark);
+}
+
+.studio-3d__model-btn.is-active .studio-3d__model-sub {
+  color: var(--accent-champagne);
+}
+
+.studio-3d__swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.studio-3d__swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--rule);
+  background: var(--bg-paper);
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color var(--dur-hover), background-color var(--dur-hover);
+}
+
+.studio-3d__swatch.is-active {
+  border-color: var(--bg-charcoal);
+  background: var(--bg-white);
+  color: var(--ink-burgundy);
+  font-weight: 600;
+}
+
+.studio-3d__swatch-chip {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 31, 34, 0.18);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.studio-3d__finishes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.studio-3d__finish-btn {
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule);
+  background: var(--bg-paper);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: all var(--dur-hover);
+}
+
+.studio-3d__finish-btn:hover {
+  border-color: var(--bg-charcoal);
+}
+
+.studio-3d__finish-btn.is-active {
+  background: var(--bg-charcoal);
+  border-color: var(--bg-charcoal);
+  color: var(--ink-on-dark);
+}
+
+.studio-3d__input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--rule);
+  background: var(--bg-paper);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--ink-burgundy);
+  outline: none;
+  transition: border-color var(--dur-hover), background-color var(--dur-hover);
+}
+
+.studio-3d__input:focus {
+  border-color: var(--bg-charcoal);
+  background: var(--bg-white);
+}
+
+.studio-3d__cta-row {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-3d__spec-line {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   3D ОБЪЕКТЫ (transform-style: preserve-3d)
+   ========================================================================== */
+
+.m3d-scene {
+  --rx: -16deg;
+  --ry: -28deg;
+  --scale: 1;
+  --sheen-x: 35%;
+  --sheen-y: 30%;
+  --surface-bg: #faf8f4;
+  --surface-bg-alt: #efeae0;
+  --surface-ink: #701c35;
+  --surface-muted: #6e675f;
+  --surface-border: rgba(30, 31, 34, 0.14);
+  --foil-color: #c89f46;
+
+  position: relative;
+  transform-style: preserve-3d;
+  transform: scale(var(--scale)) rotateX(var(--rx)) rotateY(var(--ry));
+  will-change: transform;
+}
+
+/* Темы материалов */
+.m3d-scene[data-material="ivory"] {
+  --surface-bg: #faf8f4;
+  --surface-bg-alt: #ede7db;
+  --surface-ink: #701c35;
+  --surface-muted: #6c645c;
+  --surface-border: rgba(30, 31, 34, 0.14);
+}
+
+.m3d-scene[data-material="charcoal"] {
+  --surface-bg: #1e1f22;
+  --surface-bg-alt: #141518;
+  --surface-ink: #f4ecdb;
+  --surface-muted: #b4afa7;
+  --surface-border: rgba(255, 255, 255, 0.12);
+}
+
+.m3d-scene[data-material="kraft"] {
+  --surface-bg: #c9ab84;
+  --surface-bg-alt: #b39268;
+  --surface-ink: #4a1524;
+  --surface-muted: #5b4631;
+  --surface-border: rgba(65, 42, 20, 0.22);
+}
+
+.m3d-scene[data-material="champagne"] {
+  --surface-bg: #efe3c8;
+  --surface-bg-alt: #dfd0ae;
+  --surface-ink: #6a1932;
+  --surface-muted: #6e624c;
+  --surface-border: rgba(112, 28, 53, 0.16);
+}
+
+/* Общие стили граней */
+.m3d-face {
+  position: absolute;
+  box-sizing: border-box;
+  backface-visibility: visible;
+  overflow: hidden;
+  border: 1px solid var(--surface-border);
+}
+
+.m3d-face--paper-edge {
+  background: repeating-linear-gradient(
+    90deg,
+    #f6f2e9 0px,
+    #f6f2e9 2px,
+    #ded7c8 2px,
+    #ded7c8 3px
+  );
+  border-color: rgba(30, 31, 34, 0.12);
+}
+
+.m3d-face--paper-edge-h {
+  background: repeating-linear-gradient(
+    0deg,
+    #f6f2e9 0px,
+    #f6f2e9 2px,
+    #ded7c8 2px,
+    #ded7c8 3px
+  );
+  border-color: rgba(30, 31, 34, 0.12);
+}
+
+/* Динамический блик (ламинация / УФ-лак / фольга) */
+.m3d-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.m3d-scene[data-finish="uv"] .m3d-sheen {
+  opacity: 0.72;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.42) calc(var(--sheen-x) - 6%),
+    rgba(255, 255, 255, 0.72) var(--sheen-x),
+    rgba(255, 255, 255, 0.18) calc(var(--sheen-x) + 10%),
+    transparent 74%
+  );
+}
+
+.m3d-scene[data-finish="softtouch"] .m3d-sheen {
+  opacity: 0.45;
+  background: radial-gradient(
+    circle at var(--sheen-x) var(--sheen-y),
+    rgba(255, 255, 255, 0.26) 0%,
+    transparent 62%
+  );
+}
+
+.m3d-scene[data-finish="foil"] .m3d-sheen {
+  opacity: 0.52;
+  background: linear-gradient(
+    125deg,
+    transparent 18%,
+    rgba(232, 200, 114, 0.24) calc(var(--sheen-x) - 10%),
+    rgba(255, 241, 189, 0.52) var(--sheen-x),
+    rgba(200, 159, 70, 0.22) calc(var(--sheen-x) + 12%),
+    transparent 82%
+  );
+}
+
+/* Золотое тиснение на тексте/рамках */
+.m3d-scene[data-finish="foil"] .m3d-foil-text {
+  background: linear-gradient(
+    110deg,
+    #9f7726 0%,
+    #e8cb76 calc(var(--sheen-x) - 12%),
+    #fff4cc var(--sheen-x),
+    #c89f46 calc(var(--sheen-x) + 14%),
+    #8c641b 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.m3d-scene[data-finish="foil"] .m3d-foil-frame {
+  border-color: #d4ae55 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 243, 198, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   1. КНИГА / КАТАЛОГ 7БЦ (200 × 274 × 28 px)
+   -------------------------------------------------------------------------- */
+.m3d-book {
+  --bw: 200px;
+  --bh: 274px;
+  --bd: 28px;
+  position: relative;
+  width: var(--bw);
+  height: var(--bh);
+  transform-style: preserve-3d;
+}
+
+.m3d-book__front,
+.m3d-book__back {
+  width: var(--bw);
+  height: var(--bh);
+  background: linear-gradient(155deg, var(--surface-bg) 0%, var(--surface-bg-alt) 100%);
+  border-radius: 2px 6px 6px 2px;
+}
+
+.m3d-book__front {
+  transform: translateZ(calc(var(--bd) / 2));
+  padding: 20px 18px 18px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: inset 12px 0 18px rgba(0, 0, 0, 0.06);
+}
+
+/* Биговка корешка на обложке */
+.m3d-book__front::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  width: 2px;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.25));
+}
+
+.m3d-book__back {
+  transform: rotateY(180deg) translateZ(calc(var(--bd) / 2));
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.m3d-book__spine {
+  width: var(--bd);
+  height: var(--bh);
+  left: calc(var(--bd) / -2);
+  top: 0;
+  transform: rotateY(-90deg);
+  background: linear-gradient(90deg, var(--surface-bg-alt) 0%, var(--surface-bg) 50%, var(--surface-bg-alt) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.m3d-book__spine-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--surface-ink);
+  white-space: nowrap;
+  max-height: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m3d-book__pages-right {
+  width: calc(var(--bd) - 6px);
+  height: calc(var(--bh) - 10px);
+  top: 5px;
+  left: calc(var(--bw) - (var(--bd) - 6px) / 2 - 2px);
+  transform: rotateY(90deg);
+}
+
+.m3d-book__pages-top {
+  width: calc(var(--bw) - 6px);
+  height: calc(var(--bd) - 6px);
+  left: 3px;
+  top: calc((var(--bd) - 6px) / -2 + 4px);
+  transform: rotateX(90deg);
+}
+
+.m3d-book__pages-bottom {
+  width: calc(var(--bw) - 6px);
+  height: calc(var(--bd) - 6px);
+  left: 3px;
+  top: calc(var(--bh) - (var(--bd) - 6px) / 2 - 4px);
+  transform: rotateX(-90deg);
+}
+
+.m3d-cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--surface-muted);
+}
+
+.m3d-cover-frame {
+  border: 1px solid var(--surface-border);
+  border-radius: 4px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m3d-cover-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.22;
+  font-weight: 600;
+  color: var(--surface-ink);
+  word-break: break-word;
+}
+
+.m3d-cover-sub {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--surface-muted);
+}
+
+.m3d-cover-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  color: var(--surface-muted);
+  border-top: 1px solid var(--surface-border);
+  padding-top: 8px;
+}
+
+.m3d-barcode {
+  height: 22px;
+  width: 74px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--surface-ink) 0 2px,
+    transparent 2px 4px,
+    var(--surface-ink) 4px 5px,
+    transparent 5px 8px,
+    var(--surface-ink) 8px 11px,
+    transparent 11px 13px
+  );
+  opacity: 0.65;
+}
+
+/* --------------------------------------------------------------------------
+   2. ПОДАРОЧНАЯ КОРОБКА «КРЫШКА-ДНО» (214 × 94 × 166 px)
+   -------------------------------------------------------------------------- */
+.m3d-box {
+  --xw: 214px;
+  --xh: 94px;
+  --xd: 166px;
+  position: relative;
+  width: var(--xw);
+  height: var(--xh);
+  transform-style: preserve-3d;
+}
+
+.m3d-box__face {
+  background: linear-gradient(155deg, var(--surface-bg) 0%, var(--surface-bg-alt) 100%);
+}
+
+.m3d-box__front {
+  width: var(--xw);
+  height: var(--xh);
+  transform: translateZ(calc(var(--xd) / 2));
+}
+
+.m3d-box__back {
+  width: var(--xw);
+  height: var(--xh);
+  transform: rotateY(180deg) translateZ(calc(var(--xd) / 2));
+}
+
+.m3d-box__left {
+  width: var(--xd);
+  height: var(--xh);
+  left: calc((var(--xw) - var(--xd)) / 2);
+  transform: rotateY(-90deg) translateZ(calc(var(--xw) / 2));
+}
+
+.m3d-box__right {
+  width: var(--xd);
+  height: var(--xh);
+  left: calc((var(--xw) - var(--xd)) / 2);
+  transform: rotateY(90deg) translateZ(calc(var(--xw) / 2));
+}
+
+.m3d-box__lid-seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 32px;
+  height: 2px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+}
+
+.m3d-box__top {
+  width: var(--xw);
+  height: var(--xd);
+  top: calc((var(--xh) - var(--xd)) / 2);
+  transform: rotateX(90deg) translateZ(calc(var(--xh) / 2));
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m3d-box__top-inner {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--surface-border);
+  border-radius: 3px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.m3d-box__bottom {
+  width: var(--xw);
+  height: var(--xd);
+  top: calc((var(--xh) - var(--xd)) / 2);
+  transform: rotateX(-90deg) translateZ(calc(var(--xh) / 2));
+  background: var(--surface-bg-alt);
+}
+
+/* --------------------------------------------------------------------------
+   3. БУМАЖНЫЙ ПАКЕТ (184 × 228 × 72 px)
+   -------------------------------------------------------------------------- */
+.m3d-bag {
+  --gw: 184px;
+  --gh: 228px;
+  --gd: 72px;
+  position: relative;
+  width: var(--gw);
+  height: var(--gh);
+  transform-style: preserve-3d;
+  margin-top: 26px;
+}
+
+.m3d-bag__front,
+.m3d-bag__back {
+  width: var(--gw);
+  height: var(--gh);
+  background: linear-gradient(170deg, var(--surface-bg) 0%, var(--surface-bg-alt) 100%);
+  padding: 26px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+}
+
+.m3d-bag__front {
+  transform: translateZ(calc(var(--gd) / 2));
+}
+
+.m3d-bag__back {
+  transform: rotateY(180deg) translateZ(calc(var(--gd) / 2));
+}
+
+.m3d-bag__left,
+.m3d-bag__right {
+  width: var(--gd);
+  height: var(--gh);
+  left: calc((var(--gw) - var(--gd)) / 2);
+  background: linear-gradient(
+    90deg,
+    var(--surface-bg-alt) 0%,
+    rgba(0, 0, 0, 0.14) 49%,
+    var(--surface-bg) 52%,
+    var(--surface-bg-alt) 100%
+  );
+}
+
+.m3d-bag__left {
+  transform: rotateY(-90deg) translateZ(calc(var(--gw) / 2));
+}
+
+.m3d-bag__right {
+  transform: rotateY(90deg) translateZ(calc(var(--gw) / 2));
+}
+
+.m3d-bag__bottom {
+  width: var(--gw);
+  height: var(--gd);
+  top: calc((var(--gh) - var(--gd)) / 2);
+  transform: rotateX(-90deg) translateZ(calc(var(--gh) / 2));
+  background: var(--surface-bg-alt);
+}
+
+.m3d-bag__top-inside {
+  width: calc(var(--gw) - 4px);
+  height: calc(var(--gd) - 4px);
+  left: 2px;
+  top: calc((var(--gh) - var(--gd)) / 2 + 2px);
+  transform: rotateX(90deg) translateZ(calc(var(--gh) / 2 - 3px));
+  background: #232220;
+  opacity: 0.85;
+}
+
+.m3d-bag__grommets {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.m3d-bag__grommet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #232220;
+  border: 1.5px solid var(--accent-gold);
+}
+
+.m3d-bag__handle {
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  width: 82px;
+  height: 58px;
+  margin-left: -41px;
+  border: 4px solid #c89f46;
+  border-bottom: 0;
+  border-radius: 44px 44px 0 0;
+  pointer-events: none;
+}
+
+.m3d-bag__handle--front {
+  transform: translateZ(calc(var(--gd) / 2 - 4px));
+}
+
+.m3d-bag__handle--back {
+  transform: translateZ(calc(var(--gd) / -2 + 4px));
+}
+
+/* --------------------------------------------------------------------------
+   4. КАЛЕНДАРЬ-ДОМИК (224 × 150 × 94 px)
+   -------------------------------------------------------------------------- */
+.m3d-calendar {
+  --cw: 224px;
+  --ch: 150px;
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+  transform-style: preserve-3d;
+}
+
+.m3d-calendar__front,
+.m3d-calendar__back {
+  width: var(--cw);
+  height: var(--ch);
+  transform-origin: top center;
+  background: linear-gradient(160deg, var(--surface-bg) 0%, var(--surface-bg-alt) 100%);
+  border-radius: 0 0 4px 4px;
+  padding: 18px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.m3d-calendar__front {
+  transform: rotateX(18deg);
+}
+
+.m3d-calendar__back {
+  transform: rotateY(180deg) rotateX(18deg);
+}
+
+.m3d-calendar__base {
+  width: var(--cw);
+  height: 92px;
+  top: calc(var(--ch) - 52px);
+  transform: rotateX(90deg);
+  background: var(--surface-bg-alt);
+}
+
+.m3d-calendar__rings {
+  position: absolute;
+  top: -7px;
+  left: 18px;
+  right: 18px;
+  height: 14px;
+  display: flex;
+  justify-content: space-between;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.m3d-calendar__ring {
+  width: 6px;
+  height: 15px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f3e4b2 0%, #b8913b 50%, #5a4618 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.m3d-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  text-align: center;
+  color: var(--surface-muted);
+}
+
+.m3d-cal-grid span.is-wknd {
+  color: var(--surface-ink);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   5. ВИЗИТКИ (СЛИМ-КАШИРОВКА С ЦВЕТНЫМ ТОРЦОМ)
+   -------------------------------------------------------------------------- */
+.m3d-cards {
+  position: relative;
+  width: 224px;
+  height: 132px;
+  transform-style: preserve-3d;
+}
+
+.m3d-card-layer {
+  --kw: 224px;
+  --kh: 132px;
+  --kd: 7px;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.m3d-card-layer--1 { transform: translateZ(18px) rotateZ(-2deg); }
+.m3d-card-layer--2 { transform: translateZ(0px) translateX(8px) translateY(6px) rotateZ(2deg); }
+.m3d-card-layer--3 { transform: translateZ(-18px) translateX(-6px) translateY(12px) rotateZ(-4deg); }
+
+.m3d-card__front,
+.m3d-card__back {
+  width: var(--kw);
+  height: var(--kh);
+  background: linear-gradient(150deg, var(--surface-bg) 0%, var(--surface-bg-alt) 100%);
+  border-radius: 3px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.m3d-card__front { transform: translateZ(calc(var(--kd) / 2)); }
+.m3d-card__back { transform: rotateY(180deg) translateZ(calc(var(--kd) / 2)); align-items: center; justify-content: center; text-align: center; }
+
+/* Окрашенный бордовый торец слим-кашировки */
+.m3d-card__edge {
+  background: #701c35;
+  border: 0;
+}
+
+.m3d-card__edge--top {
+  width: var(--kw);
+  height: var(--kd);
+  top: calc(var(--kd) / -2);
+  transform: rotateX(90deg);
+}
+
+.m3d-card__edge--bottom {
+  width: var(--kw);
+  height: var(--kd);
+  top: calc(var(--kh) - var(--kd) / 2);
+  transform: rotateX(-90deg);
+}
+
+.m3d-card__edge--left {
+  width: var(--kd);
+  height: var(--kh);
+  left: calc(var(--kd) / -2);
+  transform: rotateY(-90deg);
+}
+
+.m3d-card__edge--right {
+  width: var(--kd);
+  height: var(--kh);
+  left: calc(var(--kw) - var(--kd) / 2);
+  transform: rotateY(90deg);
+}
+
+/* ==========================================================================
+   МИНИ 3D-ПРЕВЬЮ ВНУТРИ КАЛЬКУЛЯТОРА «АНАТОМИЯ ТИРАЖА»
+   ========================================================================== */
+.sheet-preview__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.preview-mode-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.preview-mode-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-on-dark-muted);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.preview-mode-btn.is-active {
+  background: var(--accent-champagne);
+  color: var(--bg-charcoal);
+  font-weight: 600;
+}
+
+.calc-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 820px;
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.25) 100%);
+}
+
+.calc-3d-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.calc-3d-stage__hint {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: rgba(250, 248, 244, 0.55);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   3D-НАКЛОН КАРТОЧЕК ПРОДУКЦИИ (только на десктопе с мышью)
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .bento-card.is-tilt-ready {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+}
+
+/* Адаптив */
+@media (max-width: 1024px) {
+  .studio-3d {
+    grid-template-columns: 1fr;
+  }
+  .studio-3d__stage-card {
+    min-height: 440px;
+  }
+}
+
+@media (max-width: 600px) {
+  .studio-3d__stage-card {
+    min-height: 390px;
+  }
+  .studio-3d__viewport {
+    min-height: 290px;
+  }
+  .studio-3d__models {
+    grid-template-columns: 1fr;
+  }
+  .studio-3d__swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-3d__controls {
+    padding: var(--space-4);
+  }
+}

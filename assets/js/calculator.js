@@ -194,6 +194,7 @@
       urgent: false,
       attachedFile: null,
       subitemLabel: '',
+      previewMode: '3d',
     };
 
     const params = new URLSearchParams(window.location.search);
@@ -364,7 +365,15 @@
           </div>
 
           <div class="sheet-preview">
-            <div data-role="svg-preview" style="width:100%;"></div>
+            <div class="sheet-preview__bar">
+              <span class="mono-micro" style="color:var(--ink-on-dark-muted);">Предпросмотр изделия</span>
+              <div class="preview-mode-switch" role="group" aria-label="Режим предпросмотра">
+                <button type="button" class="preview-mode-btn is-active" data-preview-mode="3d">3D макет</button>
+                <button type="button" class="preview-mode-btn" data-preview-mode="2d">2D чертёж</button>
+              </div>
+            </div>
+            <div data-role="preview-3d" style="width:100%;"></div>
+            <div data-role="svg-preview" style="width:100%;" hidden></div>
             <div class="sheet-preview__meta">
               <span data-role="sum-fmt">A4 (210×297 мм)</span>
               <span>вылеты 3 мм</span>
@@ -417,6 +426,7 @@
     const qtyRange = root.querySelector('[data-role="qty-range"]');
     const methodTip = root.querySelector('[data-role="method-tip"]');
     const sumMethod = root.querySelector('[data-role="sum-method"]');
+    const preview3d = root.querySelector('[data-role="preview-3d"]');
     const svgPreview = root.querySelector('[data-role="svg-preview"]');
     const sumFmt = root.querySelector('[data-role="sum-fmt"]');
     const sumSpecs = root.querySelector('[data-role="sum-specs"]');
@@ -487,7 +497,15 @@
       methodTip.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg><span>${est.methodHint}</span>`;
 
       sumMethod.textContent = est.methodLabel;
-      svgPreview.innerHTML = renderSheetSvg(est);
+      if (state.previewMode === '3d' && typeof window.vpRenderCalc3D === 'function' && preview3d) {
+        preview3d.hidden = false;
+        svgPreview.hidden = true;
+        window.vpRenderCalc3D(preview3d, est, state.finishes);
+      } else {
+        if (preview3d) preview3d.hidden = true;
+        svgPreview.hidden = false;
+        svgPreview.innerHTML = renderSheetSvg(est);
+      }
       sumFmt.textContent = est.fmtLabel;
 
       const finSummary = state.finishes.length
@@ -635,6 +653,14 @@
       btn.addEventListener('click', () => {
         state.urgent = btn.dataset.urgent === 'true';
         root.querySelectorAll('[data-urgent]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        update();
+      });
+    });
+
+    root.querySelectorAll('[data-preview-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.previewMode = btn.dataset.previewMode;
+        root.querySelectorAll('[data-preview-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
         update();
       });
     });
