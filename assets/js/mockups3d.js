@@ -74,6 +74,24 @@
       .replace(/"/g, '&quot;');
   }
 
+  /* Автоподбор кегля, чтобы название компании всегда помещалось в 1 строку без переноса */
+  function fitTitles(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('.m3d-cover-title').forEach((el) => {
+      const parent = el.parentElement;
+      if (!parent) return;
+      const baseSize = parseFloat(el.dataset.baseSize || getComputedStyle(el).fontSize || '11.5');
+      el.dataset.baseSize = String(baseSize);
+      el.style.fontSize = `${baseSize}px`;
+      const avail = Math.max(40, el.clientWidth || parent.clientWidth - 4);
+      let size = baseSize;
+      while (el.scrollWidth > avail + 0.5 && size > 6.5) {
+        size = +(size - 0.5).toFixed(1);
+        el.style.fontSize = `${size}px`;
+      }
+    });
+  }
+
   function buildModelMarkup(modelId, titleText, extra = {}) {
     const safeTitle = esc((titleText || 'ВОЗРОЖДЕНИЕ').trim() || 'ВОЗРОЖДЕНИЕ');
     const safeSub = esc(extra.subtitle || 'Типография полного цикла · Москва');
@@ -85,7 +103,7 @@
           <div class="m3d-face m3d-box__face m3d-box__top">
             <div class="m3d-box__top-inner m3d-foil-frame">
               <span class="m3d-cover-top" style="width:100%;justify-content:center;">С 2006 ГОДА</span>
-              <span class="m3d-cover-title m3d-foil-text" style="font-size:15px;">${safeTitle}</span>
+              <span class="m3d-cover-title m3d-foil-text" style="font-size:12px;">${safeTitle}</span>
               <span class="m3d-cover-sub">${safeSub}</span>
             </div>
             <div class="m3d-sheen"></div>
@@ -110,7 +128,7 @@
             <div class="m3d-bag__grommets"><span class="m3d-bag__grommet"></span><span class="m3d-bag__grommet"></span></div>
             <span class="m3d-cover-top" style="margin-top:8px;">МОСКВА · 37А</span>
             <div class="m3d-cover-frame m3d-foil-frame" style="width:100%;">
-              <span class="m3d-cover-title m3d-foil-text" style="font-size:14px;">${safeTitle}</span>
+              <span class="m3d-cover-title m3d-foil-text" style="font-size:10.5px;">${safeTitle}</span>
               <span class="m3d-cover-sub">${safeSub}</span>
             </div>
             <span class="m3d-cover-foot" style="width:100%;justify-content:center;">vozrodprint.ru</span>
@@ -118,7 +136,7 @@
           </div>
           <div class="m3d-face m3d-bag__back">
             <div class="m3d-bag__grommets"><span class="m3d-bag__grommet"></span><span class="m3d-bag__grommet"></span></div>
-            <span class="m3d-cover-title m3d-foil-text" style="font-size:13px;margin:auto;">${safeTitle}</span>
+            <span class="m3d-cover-title m3d-foil-text" style="font-size:10.5px;margin:auto;">${safeTitle}</span>
             <span class="m3d-cover-foot" style="width:100%;justify-content:center;">+7 (495) 781-38-55</span>
           </div>
           <div class="m3d-face m3d-bag__left"></div>
@@ -136,9 +154,9 @@
         <div class="m3d-calendar">
           <div class="m3d-calendar__rings">${rings}</div>
           <div class="m3d-face m3d-calendar__front">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-              <span class="m3d-cover-title m3d-foil-text" style="font-size:11.5px;">${safeTitle}</span>
-              <span class="m3d-cover-top">ДЕКАБРЬ</span>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+              <span class="m3d-cover-title m3d-foil-text" style="font-size:9.5px;flex:1;min-width:0;">${safeTitle}</span>
+              <span class="m3d-cover-top" style="flex-shrink:0;">ДЕК</span>
             </div>
             <div class="m3d-cal-grid">
               ${days.map((d, idx) => `<span class="${idx >= 5 ? 'is-wknd' : ''}">${d}</span>`).join('')}
@@ -152,7 +170,7 @@
           </div>
           <div class="m3d-face m3d-calendar__back">
             <span class="m3d-cover-top">КАЛЕНДАРЬ-ДОМИК</span>
-            <span class="m3d-cover-title m3d-foil-text" style="font-size:13px;">${safeTitle}</span>
+            <span class="m3d-cover-title m3d-foil-text" style="font-size:11.5px;">${safeTitle}</span>
             <span class="m3d-cover-foot"><span>Типография «Возрождение»</span><span>Москва</span></span>
           </div>
           <div class="m3d-face m3d-calendar__base"></div>
@@ -168,7 +186,7 @@
               <span>CMYK</span>
             </div>
             <div>
-              <div class="m3d-cover-title m3d-foil-text" style="font-size:14px;">${safeTitle}</div>
+              <div class="m3d-cover-title m3d-foil-text" style="font-size:12px;">${safeTitle}</div>
               <div class="m3d-cover-sub" style="margin-top:3px;">${safeSub}</div>
             </div>
             <div class="m3d-cover-foot" style="padding-top:6px;">
@@ -178,7 +196,7 @@
             ${isTop ? '<div class="m3d-sheen"></div>' : ''}
           </div>
           <div class="m3d-face m3d-card__back">
-            <div class="m3d-cover-title m3d-foil-text" style="font-size:13px;">${safeTitle}</div>
+            <div class="m3d-cover-title m3d-foil-text" style="font-size:11.5px;">${safeTitle}</div>
             <div class="m3d-cover-sub" style="margin-top:4px;">Варшавское шоссе, 37А</div>
           </div>
           <div class="m3d-face m3d-card__edge m3d-card__edge--top"></div>
@@ -413,6 +431,10 @@
       scene.dataset.material = state.material;
       scene.dataset.finish = state.finish;
       scene.innerHTML = buildModelMarkup(state.model, state.title);
+      requestAnimationFrame(() => fitTitles(scene));
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => fitTitles(scene));
+      }
       if (specEl) specEl.textContent = m.spec;
       if (resetAngles) orbit.setAngles(m.defaultRx, m.defaultRy);
     }
@@ -539,6 +561,10 @@
       subtitle: `${est.wMm}×${est.hMm} мм · ${est.color?.id || '4+4'}`,
       spinePx,
     });
+    requestAnimationFrame(() => fitTitles(scene));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => fitTitles(scene));
+    }
   };
 
   /* --------------------------------------------------------------------------
